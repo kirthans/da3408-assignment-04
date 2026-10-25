@@ -1,0 +1,7 @@
+streamlit==1.66.1
+transformers==5.20.2
+prometheus_client==0.26.0
+pillow
+pandas
+psutil
+playwright==1.64.1

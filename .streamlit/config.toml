@@ -1,0 +1,17 @@
+[server]
+maxUploadSize = 300
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "dark"
+primaryColor = "#0072B2"
+backgroundColor = "#0F0F11"
+secondaryBackgroundColor = "#18181B"
+textColor = "#F4F4F5"
+borderColor = "#3F3F46"
+baseRadius = "small"
+font = "Geist:https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap"
+codeFont = "'Geist Mono':https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap"

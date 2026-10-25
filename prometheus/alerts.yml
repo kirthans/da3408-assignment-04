@@ -1,0 +1,63 @@
+groups:
+  - name: captioner
+    rules:
+      - alert: CaptionerDown
+        expr: up{job="captioner"} == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Captioner metrics endpoint is not responding"
+
+      - alert: NodeExporterDown
+        expr: up{job="node"} == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "node_exporter is not responding"
+
+      # AI prompt: "PromQL for p95 of a prometheus histogram caption_inference_seconds over the last 1m, per mode label"
+      - alert: HighInferenceLatency
+        expr: histogram_quantile(0.95, sum by (le, mode) (rate(caption_inference_seconds_bucket[1m]))) > 5
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 inference time above 5s ({{ $labels.mode }})"
+
+      # AI prompt: "PromQL ratio of failed to total images using caption_images_processed_total with a status label, over 5m"
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(caption_images_processed_total{status="failed"}[5m]))
+            / clamp_min(sum(rate(caption_images_processed_total[5m])), 1e-9) > 0.1
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 10% of images are failing"
+
+      # AI prompt: "PromQL for overall CPU busy percent from node_cpu_seconds_total excluding idle"
+      - alert: HighCPU
+        expr: 100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[1m]))) > 90
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU above 90% for 1 minute"
+
+      - alert: LowMemory
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Less than 10% RAM available"
+
+      - alert: RequestsPilingUp
+        expr: caption_model_queue_waiting > 3
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 3 requests waiting for the model"
